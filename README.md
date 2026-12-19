@@ -1,0 +1,21 @@
+# AniDle
+
+A bilingual daily anime guessing game. Find the title in six tries, collect trivia in your AniDex and share a spoiler-free grid.
+
+## Run with Node.js 24
+
+```sh
+npm ci
+npm test
+npm run build
+npm start
+```
+
+Open http://localhost:3000. To run the mobile smoke test against that server, run `node smoke.mjs` in another terminal. Set CHROME to your Chromium executable if it differs from /usr/bin/chromium.
+
+## Rules and design
+
+- The same 24 titles rotate every 24 days at midnight UTC. The answer is computed locally and intended for casual play.
+- Compare the first TV entry by premiere year, two curated genre tags, studio, episode count and premiere season. Green means equal, yellow means one shared tag and red means different. Arrows point toward the answer.
+- Only wins unlock trivia. Progress and language stay in localStorage on this browser and origin.
+- React, TypeScript and Tailwind power the UI. Express serves the bundle and requests Japanese titles from [Jikan](https://docs.api.jikan.moe/) on demand. Gameplay and trivia work without this optional metadata. The smoke test mocks this endpoint.
