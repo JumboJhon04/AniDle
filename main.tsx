@@ -25,6 +25,8 @@ import "@fontsource-variable/outfit";
 import "./style.css";
 const esWords: Record<string, string> = {
   Action: "Acción",
+  Music: "Música",
+  Horror: "Terror",
   Adventure: "Aventura",
   Fantasy: "Fantasía",
   Sports: "Deporte",
