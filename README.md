@@ -19,3 +19,9 @@ Open http://localhost:3000. To run the mobile smoke test against that server, ru
 - Compare the first TV entry by premiere year, two curated genre tags, studio, episode count and premiere season. Green means equal, yellow means one shared tag and red means different. Arrows point toward the answer.
 - Only wins unlock trivia. Progress and language stay in localStorage on this browser and origin.
 - React, TypeScript and Tailwind power the UI. Express serves the bundle and requests Japanese titles from [Jikan](https://docs.api.jikan.moe/) on demand. Gameplay and trivia work without this optional metadata. The smoke test mocks this endpoint.
+
+## Modes and rewards
+
+Infinite mode saves its current round separately from the daily puzzle. Each new round excludes the previous answer. Both modes unlock AniDex entries, but only daily wins count toward the streak. Search your collection, star favorites and use the trophy menu to review six milestones. Progress stays on the current browser.
+
+The collection includes 105 titles. The original entries feature trivia and the additional entries credit the creators of the source works. Japanese titles depend on the optional Jikan endpoint.

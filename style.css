@@ -353,4 +353,58 @@ dialog {
   background: #35222f;
   color: #ff889d;
 }
-.badge{display:flex;align-items:center;gap:16px;background:#161620}.badge svg{flex-shrink:0}@media(max-width:380px){nav button{padding:4px}nav svg{width:17px}}
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #161620;
+}
+.badge svg {
+  flex-shrink: 0;
+}
+@media (max-width: 380px) {
+  nav button {
+    padding: 4px;
+  }
+  nav svg {
+    width: 17px;
+  }
+}
+progress {
+  width: 100%;
+  accent-color: #ff546e;
+  height: 8px;
+}
+.entry {
+  position: relative;
+}
+.entry h2 {
+  padding-right: 36px;
+  line-height: 1.2;
+  margin-bottom: 10px;
+}
+.entry button {
+  position: absolute;
+  right: 10px;
+  top: 8px;
+  font-size: 24px;
+}
+.tools {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0;
+}
+.tools input {
+  background: #12121a;
+  padding: 10px;
+  border-radius: 10px;
+  min-width: 0;
+  width: 100%;
+}
+.tools button {
+  white-space: nowrap;
+  background: #292635;
+}
+dialog [aria-pressed="true"] {
+  color: #ffc167;
+}
