@@ -11,7 +11,7 @@ import {
   Flame,
   Share2,
   Lock,
-  Gamepad2,
+  Gamepad2, Trophy,
 } from "lucide-react";
 import {
   catalog,
@@ -158,11 +158,20 @@ function App() {
           .join(""),
       )
       .join("\n");
+const winDays=new Set(wins)
+const badges:[string,string,boolean][]=[
+[t("Primer episodio","First episode"),t("Descubrí una serie","Discover one series"),collection.length>0],
+[t("Ojo clínico","Sharp eye"),t("Acertá el diario a la primera","Solve a daily in one guess"),wins.some(d=>h[d].length===1)],
+[t("Al límite","Close call"),t("Ganá el diario al sexto intento","Solve a daily in six guesses"),wins.some(d=>h[d].length===6)],
+[t("En racha","On fire"),t("Ganá tres días seguidos","Win three days in a row"),wins.some(d=>winDays.has(d-1)&&winDays.has(d-2))],
+[t("Maratón","Marathon"),t("Descubrí cinco series en infinito","Find five titles in infinite mode"),practice.unlocked.length>=5],
+[t("Coleccionista","Collector"),t("Conseguí diez fichas","Collect ten entries"),collection.length>=10]]
+const earned=badges.filter(b=>b[2]).length
   const titles = [
     "",
     "AniDex",
     t("Estadísticas", "Stats"),
-    t("Cómo jugar", "How to play"),
+    t("Cómo jugar", "How to play"), t("Logros","Achievements"),
   ];
   const rules = (
     <div className="rules">
@@ -177,7 +186,7 @@ function App() {
           <strong>
             <i>ア</i>Ani<span>Dle</span>
           </strong>
-          {[BookOpen, ChartNoAxesColumn, CircleHelp].map((Icon, i) => (
+          {[BookOpen, ChartNoAxesColumn, CircleHelp,Trophy].map((Icon, i) => (
             <button key={i} title={titles[i + 1]} onClick={() => set(i + 1)}>
               <Icon />
               {!i && "AniDex"}
@@ -251,7 +260,7 @@ function App() {
               <Share2 />
               {t("Compartir", "Share")}
             </button>
-            <pre>{copy}</pre>
+            <pre>{copy}</pre><button onClick={()=>set(4)}><Trophy/>{titles[4]} · {earned}/{badges.length}</button>
             {free && (
               <button
                 className="primary"
@@ -389,7 +398,7 @@ function App() {
             <X />
           </button>
           <h2>{titles[panel]}</h2>
-          {panel === 1 ? (
+          {panel===4?<><p>{earned} / {badges.length}</p>{badges.map(([name,hint,active])=><article key={name} className="badge">{active?<Trophy color="#ffc167"/>:<Lock/>}<div><b>{name}</b><div>{hint}</div></div></article>)}</>:panel === 1 ? (
             <>
               <p>
                 {collection.length} / {catalog.length}

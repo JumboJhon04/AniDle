@@ -353,3 +353,4 @@ dialog {
   background: #35222f;
   color: #ff889d;
 }
+.badge{display:flex;align-items:center;gap:16px;background:#161620}.badge svg{flex-shrink:0}@media(max-width:380px){nav button{padding:4px}nav svg{width:17px}}
