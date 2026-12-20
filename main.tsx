@@ -1,3 +1,4 @@
+import { nextRound, attempt, type Practice } from "./practice.ts";
 import { createRoot } from "react-dom/client";
 import { useState, useEffect } from "react";
 import {
@@ -91,12 +92,36 @@ function App() {
     document.documentElement.lang = t("es", "en");
     localStorage.lang = t("es", "en");
   }, [en]);
-  const target = answer(day),
-    guesses = (h[day] || []).map((id) => catalog.find((a) => a.id === id)!),
+  const [free, mode] = useState(localStorage.mode === "free");
+  const [practice, update] = useState<Practice>(() =>
+    localStorage.practice ? JSON.parse(localStorage.practice) : nextRound(),
+  );
+  useEffect(() => {
+    localStorage.practice = JSON.stringify(practice);
+  }, [practice]);
+  function switchMode(value: boolean) {
+    mode(value);
+    localStorage.mode = value ? "free" : "daily";
+    query("");
+    select(0);
+    show(false);
+    msg("");
+  }
+  const target = free
+      ? catalog.find((a) => a.id === practice.id)!
+      : answer(day),
+    guesses = (free ? practice.guesses : h[day] || []).map((id) =>
+      catalog.find((a) => a.id === id)!,
+    ),
     won = guesses.includes(target),
     done = won || guesses.length === 6;
   const { wins, played, streak } = stats(h, day),
-    collection = [...new Set(wins.map(answer))];
+    collection = [
+      ...new Set([
+        ...wins.map(answer),
+        ...catalog.filter((a) => practice.unlocked.includes(a.id)),
+      ]),
+    ];
   const choices = catalog
     .filter(
       (a) =>
@@ -106,17 +131,22 @@ function App() {
     .sort((a, b) => a.title.localeCompare(b.title));
   function guess(a?: Anime) {
     if (!a || done || day !== today()) return;
-    const next = { ...h, [day]: [...(h[day] || []), a.id] };
-    localStorage.anidle = JSON.stringify(next);
-    save(next);
+    if (free) update(attempt(practice, a.id));
+    else {
+      const next = { ...h, [day]: [...(h[day] || []), a.id] };
+      localStorage.anidle = JSON.stringify(next);
+      save(next);
+    }
     query("");
     show(false);
     select(0);
   }
-  const label = t("Desafío diario", "Daily challenge"),
-    number = day - 19000;
+  const label = free
+      ? t("Modo infinito", "Infinite mode")
+      : t("Desafío diario", "Daily challenge"),
+    number = free ? practice.round : day - 19000;
   const result =
-    "AniDle #" +
+    (free ? "AniDle ∞ #" : "AniDle #") +
     number +
     " " +
     (won ? guesses.length : "X") +
@@ -164,11 +194,24 @@ function App() {
           <h1>
             {t("Adivina el", "Guess the")} <em>anime</em>
           </h1>
-          {t(
-            "Un anime por día. Seis intentos.",
-            "One anime per day. Six attempts.",
-          )}
+          {free
+            ? t(
+                "Jugá sin cambiar tu racha diaria.",
+                "Play without affecting your daily streak.",
+              )
+            : t(
+                "Un anime por día. Seis intentos.",
+                "One anime per day. Six attempts.",
+              )}
         </section>
+        <div className="modes">
+          <button aria-pressed={!free} onClick={() => switchMode(false)}>
+            {t("Diario", "Daily")}
+          </button>
+          <button aria-pressed={free} onClick={() => switchMode(true)}>
+            ∞ {t("Infinito", "Infinite")}
+          </button>
+        </div>
         <div className="flex items-center justify-between mb-4">
           <div className="flex gap-2 items-center">
             <Gamepad2 />
@@ -186,7 +229,7 @@ function App() {
           <article>
             <small>
               {won
-                ? t("¡Descubierto! +1 AniDex", "Solved! +1 AniDex")
+                ? t("¡Acertaste! · AniDex", "Solved! · AniDex")
                 : t("La respuesta era", "The answer was")}
             </small>
             {won ? (
@@ -209,6 +252,17 @@ function App() {
               {t("Compartir", "Share")}
             </button>
             <pre>{copy}</pre>
+            {free && (
+              <button
+                className="primary"
+                onClick={() => {
+                  update(nextRound(practice));
+                  msg("");
+                }}
+              >
+                {t("Otra partida", "Next round")} →
+              </button>
+            )}
           </article>
         ) : (
           <form
@@ -303,7 +357,7 @@ function App() {
                         .map((w) => esWords[w] || w)
                         .join(" · ")
                     : value}{" "}
-                  {arrow || (mark==="🟩"?"✓":mark==="🟨"?"≈":"")}
+                  {arrow || (mark === "🟩" ? "✓" : mark === "🟨" ? "≈" : "")}
                 </div>
               ))}
             </div>
