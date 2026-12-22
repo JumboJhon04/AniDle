@@ -3,9 +3,11 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "build:worker": "npm run build && node worker-build.mjs",
     "build": "tsc --noEmit && vite build",
     "start": "node server.ts",
-    "test": "node --test game.test.ts"
+    "test": "node --test game.test.ts",
+    "dev": "node server.ts"
   },
   "dependencies": {
     "@fontsource-variable/outfit": "^5.3.1",

@@ -410,4 +410,86 @@ dialog [aria-pressed="true"] {
   color: #ffc167;
 }
 
-.hero em, strong span { color: #ffab52; }
+.hero em,
+strong span {
+  color: #ffab52;
+}
+.extras,
+.medal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.extras,
+.tip {
+  font-size: 14px;
+  color: #bbd5c7;
+  margin-bottom: 10px;
+}
+.timer time {
+  font-variant-numeric: tabular-nums;
+  color: #75e8a9;
+}
+.tip {
+  background: #132b22;
+  text-align: left;
+  width: 100%;
+  padding: 12px;
+}
+.finish {
+  background: linear-gradient(120deg, #412817, #17261e);
+  border: 1px solid #ef9941;
+}
+.finish.victory {
+  background: linear-gradient(120deg, #124532, #16271f);
+  border-color: #47bf84;
+}
+.finish article {
+  background: none;
+}
+.medal {
+  float: right;
+  color: #ffc167;
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reveal:nth-child(2) > div,
+  .finish {
+    animation: reveal 0.32s both;
+  }
+  .reveal:nth-child(2) > div:nth-child(3) {
+    animation-delay: 0.08s;
+  }
+  .reveal:nth-child(2) > div:nth-child(4) {
+    animation-delay: 0.16s;
+  }
+  .reveal:nth-child(2) > div:nth-child(5) {
+    animation-delay: 0.24s;
+  }
+  .reveal:nth-child(2) > div:nth-child(6) {
+    animation-delay: 0.32s;
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: rotateX(-55deg) translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+article,
+dialog,
+.rules {
+  overflow-wrap: anywhere;
+}
+.finish,
+.board {
+  overflow: clip;
+}
+.extras {
+  flex-wrap: wrap;
+}
