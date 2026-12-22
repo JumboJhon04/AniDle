@@ -37,6 +37,7 @@ try {
   await page.getByText("AniDex", { exact: true }).click();
   await page.locator("dialog h2").last().waitFor();
   assert.ok((await page.locator("dialog").innerText()).includes(target.title));
+  await page.evaluate(()=>document.fonts.ready);
   assert.ok(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

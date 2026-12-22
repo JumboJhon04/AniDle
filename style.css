@@ -473,7 +473,7 @@ strong span {
   @keyframes reveal {
     from {
       opacity: 0;
-      transform: perspective(500px) rotateX(-55deg) translateY(6px);
+      transform: rotateX(-55deg) translateY(6px);
     }
     to {
       opacity: 1;
@@ -481,3 +481,4 @@ strong span {
     }
   }
 }
+article, dialog, .rules { overflow-wrap: anywhere; } .finish, .board {overflow:clip} .extras { flex-wrap:wrap }
