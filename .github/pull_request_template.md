@@ -8,6 +8,8 @@
 
 ## Evidence
 
+<!-- For catalog updates, link sources for dates, episode counts and trivia. -->
+
 - [ ] Unit tests and production build passed
 - [ ] Checked relevant mobile and desktop flows
 - [ ] Verified saved games and the UTC reset if affected

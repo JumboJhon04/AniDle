@@ -77,6 +77,9 @@ try {
   console.log(
     "Mobile win, reload, spoiler-free share, AniDex and English loss passed",
   );
+  await page.goto("http://localhost:3000/docs/");
+  await page.locator(".swagger-ui .opblock").first().waitFor();
+  assert.equal(await page.locator(".swagger-ui .opblock").count(), 3);
 } finally {
   await browser.close();
 }

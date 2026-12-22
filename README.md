@@ -44,3 +44,39 @@ For a Worker deployment, run `npm run build:worker`. The ESM output in `dist/ser
 ![Infinite mode with example clues](docs/desktop.png)
 
 [Mobile layout](docs/mobile.png)
+
+## Architecture
+
+The React client renders the clue board, discovery cards and AniDex from `components/`. It sends the UTC day and an ordered list of guesses to the API. Both Express and the Worker call the same HTTP handlers.
+
+| Module                   | Responsibility                                                                   |
+| ------------------------ | -------------------------------------------------------------------------------- |
+| `api/routes.ts`          | Match requests and inject the title service                                      |
+| `api/controllers.ts`     | Validate JSON requests, enforce a 128 KiB limit and map errors to HTTP responses |
+| `daily.ts` and `game.ts` | Select the daily answer, compare clues and calculate streaks                     |
+| `api/titles.ts`          | Fetch Japanese titles with a timeout and cache successful responses              |
+
+## Explore the API
+
+Start the server and visit [Swagger UI](http://localhost:3000/docs/). The [OpenAPI contract](public/openapi.json) is checked during tests. Call `GET /api/daily` to get the current UTC day, then send that day and an array of unique catalog IDs to `POST /api/play`. The following example uses Node.js 24.
+
+```js
+const base = "http://localhost:3000/api";
+const { day } = await fetch(base + "/daily").then((r) => r.json());
+const response = await fetch(base + "/play", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ day, ids: [20] }),
+});
+console.log(await response.json());
+```
+
+## Quality checks
+
+Run `npm run lint`, `npm run format:check` and `npm run coverage`. Coverage measures the modules exercised by Node tests. The separate Chrome smoke test covers gameplay and API docs. CI builds and checks the Worker and uploads a seven-day artifact after the tests pass. Publishing to Sites is a separate step.
+
+See the [changelog](CHANGELOG.md) for release history.
+
+## Contributing
+
+See [the contribution guide](CONTRIBUTING.md) for the fork workflow, validation commands and review process. External contributors do not need write access.

@@ -1,0 +1,202 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "AniDle API", "version": "1.1.0" },
+  "paths": {
+    "/api/daily": {
+      "get": {
+        "summary": "Read the current UTC day and catalog size",
+        "responses": {
+          "200": {
+            "description": "Use day in POST /api/play.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["day", "titles"],
+                  "properties": {
+                    "day": { "type": "integer" },
+                    "titles": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/play": {
+      "post": {
+        "summary": "Score up to six different series IDs",
+        "description": "Use the day from GET /api/daily and the complete ordered guess list. Try [20, 1535]. Clue order is year, genres, studio, episodes, season. The solution is null until completion.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["day", "ids"],
+                "properties": {
+                  "day": { "type": "integer" },
+                  "ids": {
+                    "type": "array",
+                    "maxItems": 6,
+                    "uniqueItems": true,
+                    "items": { "type": "integer" }
+                  },
+                  "legacy": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "array",
+                      "maxItems": 6,
+                      "uniqueItems": true,
+                      "items": { "type": "integer" }
+                    },
+                    "description": "Optional earlier UTC days mapped to guesses for local save migration."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current board",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["day", "won", "solution", "clues", "rewards"],
+                  "properties": {
+                    "day": { "type": "integer" },
+                    "won": { "type": "boolean" },
+                    "solution": { "type": "integer", "nullable": true },
+                    "clues": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": ["value", "mark", "arrow"],
+                          "properties": {
+                            "value": {
+                              "oneOf": [
+                                { "type": "integer" },
+                                { "type": "string" }
+                              ]
+                            },
+                            "mark": {
+                              "type": "string",
+                              "enum": ["🟩", "🟧", "⬛"]
+                            },
+                            "arrow": {
+                              "type": "string",
+                              "enum": ["", "↑", "↓"]
+                            }
+                          }
+                        },
+                        "minItems": 5,
+                        "maxItems": 5
+                      }
+                    },
+                    "rewards": {
+                      "type": "object",
+                      "additionalProperties": { "type": "integer" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Stale day or invalid guesses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": { "error": { "type": "string" } }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body over 128 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": { "error": { "type": "string" } }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Expected application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": { "error": { "type": "string" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/title/{id}": {
+      "get": {
+        "summary": "Look up a Japanese title via Jikan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "integer" },
+            "example": 20
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Japanese title",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["title"],
+                  "properties": { "title": { "type": "string" } }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown series",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": { "error": { "type": "string" } }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Metadata unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": { "error": { "type": "string" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
