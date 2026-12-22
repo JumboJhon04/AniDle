@@ -159,7 +159,7 @@ function App() {
       <main>
         <section className="hero">
           <small>
-            ●　{label}　#{number}
+            <span className="pill">{label}</span>　#{number}
           </small>
           <h1>
             {t("Adivina el", "Guess the")} <em>anime</em>
@@ -303,7 +303,7 @@ function App() {
                         .map((w) => esWords[w] || w)
                         .join(" · ")
                     : value}{" "}
-                  {arrow}
+                  {arrow || (mark==="🟩"?"✓":mark==="🟨"?"≈":"")}
                 </div>
               ))}
             </div>
