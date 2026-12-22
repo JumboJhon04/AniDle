@@ -481,4 +481,15 @@ strong span {
     }
   }
 }
-article, dialog, .rules { overflow-wrap: anywhere; } .finish, .board {overflow:clip} .extras { flex-wrap:wrap }
+article,
+dialog,
+.rules {
+  overflow-wrap: anywhere;
+}
+.finish,
+.board {
+  overflow: clip;
+}
+.extras {
+  flex-wrap: wrap;
+}

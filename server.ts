@@ -26,6 +26,13 @@ app.get("/api/title/:id", async (req, res) => {
     res.sendStatus(503);
   }
 });
-app.listen(Number(process.env.PORT || 3000), "0.0.0.0", () =>
-  console.log("AniDle ready"),
+app.listen(
+  Number(
+    process.env.PORT ||
+      (process.argv.includes("--port")
+        ? process.argv[process.argv.indexOf("--port") + 1]
+        : 3000),
+  ),
+  "0.0.0.0",
+  () => console.log("AniDle ready"),
 );

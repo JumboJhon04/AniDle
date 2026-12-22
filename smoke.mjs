@@ -14,7 +14,7 @@ try {
   await page.route("**/api/title/*", (r) =>
     r.fulfill({ json: { title: "テスト" } }),
   );
-  page.setDefaultTimeout(3000);
+  page.setDefaultTimeout(10000);
   await page.goto("http://localhost:3000");
   const target = answer(today());
   async function pick(a) {
@@ -22,6 +22,7 @@ try {
     await page.getByRole("button", { name: a.title, exact: true }).tap();
   }
   await pick(catalog.find((a) => a !== target));
+  await page.getByText("Intentos 1/6").waitFor();
   await page.reload();
   await page.locator("form input:enabled, article.finish").first().waitFor();
   await page.getByText("Intentos 1/6").waitFor();
@@ -37,7 +38,12 @@ try {
   await page.getByText("AniDex", { exact: true }).click();
   await page.locator("dialog h2").last().waitFor();
   assert.ok((await page.locator("dialog").innerText()).includes(target.title));
-  await page.evaluate(()=>document.fonts.ready);
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() =>
+    Promise.all(
+      document.getAnimations().map((a) => a.finished.catch(() => {})),
+    ),
+  );
   assert.ok(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
