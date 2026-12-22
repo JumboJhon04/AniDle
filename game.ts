@@ -291,8 +291,6 @@ export const catalog = rows
   .concat(expansion);
 export type Anime = (typeof catalog)[number];
 export const today = () => Math.floor(Date.now() / 86400000);
-export const answer = (day: number) =>
-  catalog[(day * 17) % (day < 20808 ? 24 : catalog.length)];
 export function compare(a: Anime, b: Anime) {
   return (["year", "genres", "studio", "episodes", "season"] as const).map(
     (k) => {
@@ -314,9 +312,9 @@ export function compare(a: Anime, b: Anime) {
   );
 }
 export type History = Record<number, number[]>;
-export function stats(h: History, d: number) {
+export function stats(h: History, d: number, rewards: Record<number, number>) {
   const days = Object.keys(h).map(Number);
-  const wins = days.filter((i) => h[i].includes(answer(i).id));
+  const wins = days.filter((i) => h[i].includes(rewards[i]));
   let streak = 0;
   for (let i = wins.includes(d) ? d : d - 1; wins.includes(i); i--) streak++;
   return {

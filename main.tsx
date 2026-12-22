@@ -1,3 +1,5 @@
+import { Countdown, chime, downloadGrid } from "./rewards.tsx";
+import type { Board } from "./daily.ts";
 import { nextRound, attempt, type Practice } from "./practice.ts";
 import { createRoot } from "react-dom/client";
 import { useState, useEffect } from "react";
@@ -16,7 +18,6 @@ import {
 } from "lucide-react";
 import {
   catalog,
-  answer,
   today,
   compare,
   stats,
@@ -117,21 +118,60 @@ function App() {
     show(false);
     msg("");
   }
-  const target = free
-      ? catalog.find((a) => a.id === practice.id)!
-      : answer(day),
-    guesses = (free ? practice.guesses : h[day] || []).map((id) =>
-      catalog.find((a) => a.id === id)!,
-    ),
-    won = guesses.includes(target),
-    done = won || guesses.length === 6;
-  const { wins, played, streak } = stats(h, day),
-    collection = [
-      ...new Set([
-        ...wins.map(answer),
-        ...catalog.filter((a) => practice.unlocked.includes(a.id)),
-      ]),
-    ];
+  const [board, setBoard] = useState<Board>();
+  const [pending, busy] = useState(false);
+  const [error, fail] = useState(false);
+  const [sound, toggle] = useState(localStorage.sound === "on");
+  const [rewards, award] = useState<Record<number, number>>(() =>
+    JSON.parse(localStorage.rewards || "{}"),
+  );
+  async function request(ids: number[], legacy?: History) {
+    busy(true);
+    fail(false);
+    try {
+      const r = await fetch("/api/play", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ day, ids, legacy }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!r.ok) throw Error();
+      const data = await r.json();
+      if (day !== today()) return;
+      setBoard(data);
+      const earned = { ...rewards, ...data.rewards };
+      if (data.won) earned[day] = data.solution;
+      localStorage.rewards = JSON.stringify(earned);
+      award(earned);
+      return data as Board;
+    } catch {
+      fail(true);
+    } finally {
+      busy(false);
+    }
+  }
+  useEffect(() => {
+    void request(h[day] || [], localStorage.rewards ? undefined : h);
+  }, [day]);
+  const target = catalog.find(
+    (a) => a.id === (free ? practice.id : board?.solution),
+  );
+  const guesses = (free ? practice.guesses : h[day] || []).map((id) =>
+    catalog.find((a) => a.id === id)!,
+  );
+  const won = !!target && guesses.includes(target);
+  const done = !!target && (won || guesses.length === 6);
+  const clues = (a: Anime) =>
+    free
+      ? compare(a, target!)
+      : board?.day === day
+        ? (board.clues[guesses.indexOf(a)] ?? [])
+        : [];
+  const { wins, played, streak } = stats(h, day, rewards);
+  const collection = catalog.filter(
+    (a) =>
+      practice.unlocked.includes(a.id) || wins.some((d) => rewards[d] === a.id),
+  );
   const choices = catalog
     .filter(
       (a) =>
@@ -139,11 +179,16 @@ function App() {
         a.title.toLowerCase().includes(q.trim().toLowerCase()),
     )
     .sort((a, b) => a.title.localeCompare(b.title));
-  function guess(a?: Anime) {
-    if (!a || done || day !== today()) return;
-    if (free) update(attempt(practice, a.id));
-    else {
+  async function guess(a?: Anime) {
+    if (!a || (!free && pending) || done || day !== today()) return;
+    if (free) {
+      update(attempt(practice, a.id));
+      chime(a === target);
+    } else {
       const next = { ...h, [day]: [...(h[day] || []), a.id] };
+      const data = await request(next[day]);
+      if (!data) return;
+      chime(data.won);
       localStorage.anidle = JSON.stringify(next);
       save(next);
     }
@@ -163,7 +208,7 @@ function App() {
     "/6\n" +
     guesses
       .map((a) =>
-        compare(a, target)
+        clues(a)
           .map((c) => c.mark)
           .join(""),
       )
@@ -285,8 +330,37 @@ function App() {
             {streak} {t("días", "days")}
           </div>
         </div>
-        {done ? (
-          <article>
+        <div className="extras">
+          {!free && <Countdown en={en} />}
+          <button
+            aria-pressed={sound}
+            onClick={() => {
+              localStorage.sound = sound ? "off" : "on";
+              toggle(!sound);
+            }}
+          >
+            {t("Sonido", "Sound")} · {sound ? "ON" : "OFF"}
+          </button>
+        </div>
+        {!free && error && (
+          <button role="alert" onClick={() => request(h[day] || [], h)}>
+            {t("Sin conexión. Reintentar", "Connection failed. Retry")}
+          </button>
+        )}
+        {!guesses.length && (
+          <button className="tip" onClick={() => set(3)}>
+            {t(
+              "Elegí una serie y seguí las flechas para ajustar el año y los episodios. Ver guía →",
+              "Choose a show and follow the arrows for year and episodes. See guide →",
+            )}
+          </button>
+        )}
+        {done && target ? (
+          <article className={won ? "finish victory" : "finish"}>
+            <div className="medal">
+              {won ? <Trophy /> : <Flame />}
+              {guesses.length}/6
+            </div>
             <small>
               {won
                 ? t("¡Acertaste! · AniDex", "Solved! · AniDex")
@@ -310,6 +384,9 @@ function App() {
             >
               <Share2 />
               {t("Compartir", "Share")}
+            </button>
+            <button onClick={() => downloadGrid(result)}>
+              {t("Guardar imagen", "Save image")} ↓
             </button>
             <pre>{copy}</pre>
             <button onClick={() => set(4)}>
@@ -338,6 +415,7 @@ function App() {
           >
             <Search />
             <input
+              disabled={!free && (pending || board?.day !== day)}
               placeholder={t("Busca un anime…", "Search for an anime…")}
               value={q}
               onChange={(e) => {
@@ -406,9 +484,9 @@ function App() {
             ))}
           </div>
           {[...guesses].reverse().map((a) => (
-            <div className="row" key={a.id}>
+            <div className="row reveal" key={a.id}>
               <div>{a.title}</div>
-              {compare(a, target).map(({ value, mark, arrow }, i) => (
+              {clues(a).map(({ value, mark, arrow }, i) => (
                 <div
                   className={
                     mark === "🟩" ? "green" : mark === "🟧" ? "partial" : "miss"

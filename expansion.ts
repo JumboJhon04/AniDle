@@ -1,3 +1,4 @@
+import { facts } from "./trivia.ts";
 // MAL ID | title | premiere | season | episodes | studio | genre tags | source creator
 const entries = `
 223|Dragon Ball|1986|Winter|153|Toei Animation|Action Adventure|Akira Toriyama
@@ -96,7 +97,7 @@ export const expansion = entries
       episodes: +episodes,
       studio,
       genres,
-      es: "Créditos de la obra original — " + creator + ".",
-      en: "Original work by " + creator + ".",
+      es: facts[+id][0] + " Créditos de la obra original — " + creator + ".",
+      en: facts[+id][1] + " Original work by " + creator + ".",
     };
   });

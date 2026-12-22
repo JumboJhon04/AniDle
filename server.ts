@@ -1,7 +1,13 @@
+import { play } from "./daily.ts";
 import express from "express";
 import { catalog } from "./game.ts";
 const app = express();
 app.use(express.static("dist"));
+app.post("/api/play", express.json({ limit: "128kb" }), (req, res) => {
+  const result = play(req.body);
+  if (!result) return res.sendStatus(400);
+  res.set("Cache-Control", "no-store").json(result);
+});
 const cache = new Map<number, string>();
 app.get("/api/title/:id", async (req, res) => {
   const id = Number(req.params.id);
@@ -20,4 +26,6 @@ app.get("/api/title/:id", async (req, res) => {
     res.sendStatus(503);
   }
 });
-app.listen(3000, "0.0.0.0", () => console.log("AniDle http://localhost:3000"));
+app.listen(Number(process.env.PORT || 3000), "0.0.0.0", () =>
+  console.log("AniDle ready"),
+);
