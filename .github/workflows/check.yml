@@ -28,3 +28,11 @@ jobs:
           path: dist/server/index.js
           if-no-files-found: error
           retention-days: 7
+      - name: Verify production container
+        run: |
+          docker build -t anidle:test .
+          docker run -d --rm --name anidle-ci -p 127.0.0.1:3030:3000 anidle:test
+          trap 'docker stop anidle-ci' EXIT
+          curl --retry 6 --retry-connrefused -fsS http://127.0.0.1:3030/api/daily
+          curl -fsS http://127.0.0.1:3030/docs/ -o /dev/null
+          curl -fsS http://127.0.0.1:3030/openapi.json -o /dev/null
