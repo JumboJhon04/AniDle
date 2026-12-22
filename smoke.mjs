@@ -17,7 +17,7 @@ try {
   await page.goto("http://localhost:3000");
   const target = answer(today());
   async function pick(a) {
-    await page.locator("input").fill(a.title);
+    await page.locator("form input").fill(a.title);
     await page.locator("aside button").first().tap();
   }
   await pick(catalog.find((a) => a !== target));
@@ -37,6 +37,22 @@ try {
     ),
   );
   await page.keyboard.press("Escape");
+  await page.getByText("∞ Infinito").click();
+  const id = await page.evaluate(() => JSON.parse(localStorage.practice).id);
+  await pick(catalog.find((a) => a.id === id));
+  await page.getByText("Otra partida", { exact: false }).click();
+  await page.reload();
+  await page.getByText("Intentos 0/6").waitFor();
+  await page.getByTitle("Logros").click();
+  await page.locator("dialog .badge").first().waitFor();
+  await page.keyboard.press("Escape");
+  await page.getByTitle("AniDex").click();
+  await page.locator(".entry button").first().click();
+  await page.locator(".tools button").click();
+  assert.equal(await page.locator(".entry").count(), 1);
+  await page.keyboard.press("Escape");
+  await page.getByText("Diario", { exact: true }).click();
+  await page.getByText("Compartir").waitFor();
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.getByText("EN", { exact: true }).click();
