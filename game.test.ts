@@ -23,3 +23,12 @@ test("legacy answers survive expansion", () => {
   assert.ok(catalog.length > 100);
   assert.equal(new Set(catalog.map((a) => a.title)).size, catalog.length);
 });
+import { nextRound, attempt } from "./practice.ts";
+test("practice wins carry forward without repeating the last title", () => {
+  const p = nextRound(),
+    win = attempt(p, p.id),
+    next = nextRound(win);
+  assert.deepEqual(next.unlocked, [p.id]);
+  assert.notEqual(next.id, p.id);
+  assert.deepEqual(next.guesses, []);
+});
