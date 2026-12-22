@@ -1,3 +1,4 @@
+import { matches } from "./search.ts";
 import { Countdown, chime, downloadGrid } from "./rewards.tsx";
 import type { Board } from "./daily.ts";
 import { nextRound, attempt, type Practice } from "./practice.ts";
@@ -173,11 +174,7 @@ function App() {
       practice.unlocked.includes(a.id) || wins.some((d) => rewards[d] === a.id),
   );
   const choices = catalog
-    .filter(
-      (a) =>
-        !guesses.includes(a) &&
-        a.title.toLowerCase().includes(q.trim().toLowerCase()),
-    )
+    .filter((a) => !guesses.includes(a) && matches(a, q))
     .sort((a, b) => a.title.localeCompare(b.title));
   async function guess(a?: Anime) {
     if (!a || (!free && pending) || done || day !== today()) return;
@@ -256,11 +253,7 @@ function App() {
   );
   const [stars, onlyStars] = useState(false);
   const entries = collection
-    .filter(
-      (a) =>
-        (!stars || favorites.includes(a.id)) &&
-        a.title.toLowerCase().includes(filter.trim().toLowerCase()),
-    )
+    .filter((a) => (!stars || favorites.includes(a.id)) && matches(a, filter))
     .sort((a, b) => a.title.localeCompare(b.title));
   const titles = [
     "",

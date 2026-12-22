@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { catalog, compare, stats } from "./game.ts";
 test("each cycle covers the catalog", () =>
   assert.equal(
-    new Set(catalog.map((_, i) => answer(i + 20810).id)).size,
+    new Set(catalog.map((_, i) => answer(i + 20811).id)).size,
     catalog.length,
   ));
 test("direction and partial genre match", () => {
@@ -57,4 +57,25 @@ test("daily scoring withholds the solution until completion", () => {
 });
 test("every discovery has bilingual trivia", () => {
   for (const a of catalog) assert.ok(a.es.length > 10 && a.en.length > 10);
+});
+import { matches } from "./search.ts";
+test("catalog IDs, genres and dates are consistent", () => {
+  assert.equal(catalog.length, 150);
+  for (const a of catalog) {
+    assert.ok(a.episodes > 0 && a.year >= 1960);
+    assert.equal(new Set(a.genres.split(" ")).size, 2);
+    const reversed = { ...a, genres: a.genres.split(" ").reverse().join(" ") };
+    assert.equal(compare(a, reversed)[1].mark, "🟩");
+  }
+  for (let d = 20808; d <= 20810; d++)
+    assert.equal(answer(d), catalog[d === 20810 ? 31 : (d * 17) % 105]);
+});
+test("search recognizes aliases and punctuation", () => {
+  for (const [key, title] of [
+    ["Kimetsu no Yaiba", "Demon Slayer"],
+    ["Ao no Hako", "Blue Box"],
+    ["kaiju  no 8", "Kaiju No. 8"],
+  ]) {
+    assert.ok(catalog.some((a) => a.title === title && matches(a, key)));
+  }
 });

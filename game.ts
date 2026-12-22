@@ -1,3 +1,4 @@
+import { additions } from "./additions.ts";
 import { expansion } from "./expansion.ts";
 type Entry = [
   number,
@@ -288,7 +289,7 @@ export const catalog = rows
     es,
     en,
   }))
-  .concat(expansion);
+  .concat(expansion, additions);
 export type Anime = (typeof catalog)[number];
 export const today = () => Math.floor(Date.now() / 86400000);
 export function compare(a: Anime, b: Anime) {
@@ -299,7 +300,10 @@ export function compare(a: Anime, b: Anime) {
       return {
         value: x,
         mark:
-          x === y
+          x === y ||
+          (k === "genres" &&
+            a.genres.split(" ").sort().join() ===
+              b.genres.split(" ").sort().join())
             ? "🟩"
             : k === "genres" &&
                 a.genres.split(" ").some((g) => b.genres.split(" ").includes(g))

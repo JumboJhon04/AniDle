@@ -26,7 +26,7 @@ Open http://localhost:3000. To run the mobile smoke test against that server, ru
 
 Infinite mode saves its current round separately from the daily puzzle. Each new round excludes the previous answer. Both modes unlock AniDex entries, but only daily wins count toward the streak. Search your collection, star favorites and use the trophy menu to review six milestones. Progress stays on the current browser.
 
-The collection includes 105 titles. Each title includes a fact in English and Spanish. Japanese titles depend on the optional Jikan endpoint.
+The collection includes 150 titles. Each title includes a fact in English and Spanish. Japanese titles depend on the optional Jikan endpoint.
 
 ## Deployment
 
