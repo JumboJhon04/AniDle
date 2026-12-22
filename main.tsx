@@ -1,3 +1,6 @@
+import { Card } from "./components/Card.tsx";
+import { AniDex } from "./components/AniDex.tsx";
+import { GuessBoard } from "./components/GuessBoard.tsx";
 import { matches } from "./search.ts";
 import { Countdown, chime, downloadGrid } from "./rewards.tsx";
 import type { Board } from "./daily.ts";
@@ -27,55 +30,6 @@ import {
 } from "./game.ts";
 import "@fontsource-variable/outfit";
 import "./style.css";
-const esWords: Record<string, string> = {
-  Action: "Acción",
-  Music: "Música",
-  Horror: "Terror",
-  Adventure: "Aventura",
-  Fantasy: "Fantasía",
-  Sports: "Deporte",
-  Comedy: "Comedia",
-  Mystery: "Misterio",
-  Thriller: "Suspenso",
-  Spring: "Primavera",
-  Winter: "Invierno",
-  Fall: "Otoño",
-  Summer: "Verano",
-};
-function Card({
-  a,
-  en,
-  lookup = true,
-}: {
-  a: Anime;
-  en: boolean;
-  lookup?: boolean;
-}) {
-  const [jp, set] = useState("");
-  useEffect(() => {
-    if (!lookup) return;
-    fetch("/api/title/" + a.id)
-      .then((r) => r.json())
-      .then((x) => set(x.title))
-      .catch(() => {});
-  }, []);
-  return (
-    <article>
-      <h2>{a.title}</h2>
-      <small>
-        {jp && jp + " · "} {a.year} · {a.studio} · {a.episodes} ep.
-      </small>
-      <p>
-        {a.genres
-          .split(" ")
-          .map((g) => (en ? g : esWords[g] || g))
-          .join(" / ")}{" "}
-        · {en ? a.season : esWords[a.season]}
-      </p>
-      <b>{en ? "Did you know?" : "¿Sabías que…?"}</b> {en ? a.en : a.es}
-    </article>
-  );
-}
 function App() {
   const [en, lang] = useState(localStorage.lang === "en"),
     t = (s: string, e: string) => (en ? e : s);
@@ -247,14 +201,6 @@ function App() {
     ],
   ];
   const earned = badges.filter((b) => b[2]).length;
-  const [filter, find] = useState("");
-  const [favorites, favorite] = useState<number[]>(() =>
-    JSON.parse(localStorage.favorites || "[]"),
-  );
-  const [stars, onlyStars] = useState(false);
-  const entries = collection
-    .filter((a) => (!stars || favorites.includes(a.id)) && matches(a, filter))
-    .sort((a, b) => a.title.localeCompare(b.title));
   const titles = [
     "",
     "AniDex",
@@ -264,8 +210,8 @@ function App() {
   ];
   const rules = (
     <div className="rules">
-      🟩 {t("Exacto", "Exact")}　🟧 {t("Parcial", "Partial")}　⬛{" "}
-      {t("Distinto", "Different")}　↑ ↓ {t("Mayor o menor", "Higher or lower")}
+      🟩 {t("Exacto", "Exact")} 🟧 {t("Parcial", "Partial")} ⬛{" "}
+      {t("Distinto", "Different")} ↑ ↓ {t("Mayor o menor", "Higher or lower")}
     </div>
   );
   return (
@@ -287,7 +233,7 @@ function App() {
       <main>
         <section className="hero">
           <small>
-            <span className="pill">{label}</span>　#{number}
+            <span className="pill">{label}</span> #{number}
           </small>
           <h1>
             {t("Adivina el", "Guess the")} <em>anime</em>
@@ -463,50 +409,7 @@ function App() {
             )}
           </form>
         )}
-        <div className="board">
-          <div className="row labels">
-            {[
-              "Anime",
-              t("Año", "Year"),
-              t("Géneros", "Genres"),
-              t("Estudio", "Studio"),
-              t("Episodios", "Episodes"),
-              t("Temporada", "Season"),
-            ].map((s) => (
-              <div key={s}>{s}</div>
-            ))}
-          </div>
-          {[...guesses].reverse().map((a) => (
-            <div className="row reveal" key={a.id}>
-              <div>{a.title}</div>
-              {clues(a).map(({ value, mark, arrow }, i) => (
-                <div
-                  className={
-                    mark === "🟩" ? "green" : mark === "🟧" ? "partial" : "miss"
-                  }
-                  key={i}
-                >
-                  {!en && i !== 2
-                    ? String(value)
-                        .split(" ")
-                        .map((w) => esWords[w] || w)
-                        .join(" · ")
-                    : value}{" "}
-                  {arrow || (mark === "🟩" ? "✓" : mark === "🟧" ? "≈" : "")}
-                </div>
-              ))}
-            </div>
-          ))}
-          {!done &&
-            Array.from({ length: 6 - guesses.length }, (_, i) => (
-              <div key={i} className="row empty">
-                <div>#{guesses.length + i + 1}</div>
-                {[1, 2, 3, 4, 5].map((j) => (
-                  <div key={j}>·</div>
-                ))}
-              </div>
-            ))}
-        </div>
+        <GuessBoard guesses={guesses} clues={clues} en={en} done={done} />
         {rules}
       </main>
       {panel > 0 && (
@@ -540,59 +443,7 @@ function App() {
               ))}
             </>
           ) : panel === 1 ? (
-            <>
-              <p>
-                {collection.length} / {catalog.length}
-              </p>
-              <progress value={collection.length} max={catalog.length} />
-              {collection.length > 0 && (
-                <>
-                  <div className="tools">
-                    <input
-                      placeholder={t("Buscar en AniDex", "Search AniDex")}
-                      value={filter}
-                      onChange={(e) => find(e.target.value)}
-                    />
-                    <button
-                      aria-pressed={stars}
-                      onClick={() => onlyStars(!stars)}
-                    >
-                      ★ {t("Favoritos", "Favorites")}
-                    </button>
-                  </div>
-                  {!entries.length && (
-                    <p>{t("Sin coincidencias", "No matches")}</p>
-                  )}
-                  {entries.map((a) => (
-                    <div key={a.id} className="entry">
-                      <button
-                        aria-label={t("Favorito", "Favorite") + " " + a.title}
-                        aria-pressed={favorites.includes(a.id)}
-                        onClick={() => {
-                          const ids = favorites.includes(a.id)
-                            ? favorites.filter((id) => id !== a.id)
-                            : [...favorites, a.id];
-                          localStorage.favorites = JSON.stringify(ids);
-                          favorite(ids);
-                        }}
-                      >
-                        {favorites.includes(a.id) ? "★" : "☆"}
-                      </button>
-                      <Card a={a} en={en} lookup={false} />
-                    </div>
-                  ))}
-                </>
-              )}
-              {!collection.length && (
-                <p>
-                  <Lock />
-                  {t(
-                    "Acierta para desbloquear tu primera ficha.",
-                    "Solve a challenge to unlock your first entry.",
-                  )}
-                </p>
-              )}
-            </>
+            <AniDex collection={collection} en={en} />
           ) : panel === 2 ? (
             <p>
               {t("Partidas", "Played")} {played} · {t("Victorias", "Wins")}{" "}

@@ -12,10 +12,19 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm test
-      - run: npm run build
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run coverage
+      - run: npm run build:worker
+      - run: node verify-worker.mjs
       - name: Exercise the game in Chrome
         run: |
           npm start &
           for i in {1..20}; do curl -fsS http://localhost:3000/ && break || sleep 1; done
           CHROME=$(which google-chrome) node smoke.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anidle-worker
+          path: dist/server/index.js
+          if-no-files-found: error
+          retention-days: 7
