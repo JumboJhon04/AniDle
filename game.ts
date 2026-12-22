@@ -1,3 +1,4 @@
+import { expansion } from "./expansion.ts";
 type Entry = [
   number,
   string,
@@ -275,8 +276,8 @@ const rows: Entry[] = [
     "Each episode has both Japanese and English titles.",
   ],
 ];
-export const catalog = rows.map(
-  ([id, title, year, studio, episodes, genres, season, es, en]) => ({
+export const catalog = rows
+  .map(([id, title, year, studio, episodes, genres, season, es, en]) => ({
     id,
     title,
     year,
@@ -286,11 +287,12 @@ export const catalog = rows.map(
     season,
     es,
     en,
-  }),
-);
+  }))
+  .concat(expansion);
 export type Anime = (typeof catalog)[number];
 export const today = () => Math.floor(Date.now() / 86400000);
-export const answer = (day: number) => catalog[(day * 17) % catalog.length];
+export const answer = (day: number) =>
+  catalog[(day * 17) % (day < 20808 ? 24 : catalog.length)];
 export function compare(a: Anime, b: Anime) {
   return (["year", "genres", "studio", "episodes", "season"] as const).map(
     (k) => {
@@ -303,9 +305,10 @@ export function compare(a: Anime, b: Anime) {
             ? "🟩"
             : k === "genres" &&
                 a.genres.split(" ").some((g) => b.genres.split(" ").includes(g))
-              ? "🟨"
-              : "🟥",
-        arrow: typeof x === "number" && x !== y ? (x < Number(y) ? "↑" : "↓") : "",
+              ? "🟧"
+              : "⬛",
+        arrow:
+          typeof x === "number" && x !== y ? (x < Number(y) ? "↑" : "↓") : "",
       };
     },
   );

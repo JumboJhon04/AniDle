@@ -1,3 +1,4 @@
+import { nextRound, attempt, type Practice } from "./practice.ts";
 import { createRoot } from "react-dom/client";
 import { useState, useEffect } from "react";
 import {
@@ -11,6 +12,7 @@ import {
   Share2,
   Lock,
   Gamepad2,
+  Trophy,
 } from "lucide-react";
 import {
   catalog,
@@ -25,6 +27,8 @@ import "@fontsource-variable/outfit";
 import "./style.css";
 const esWords: Record<string, string> = {
   Action: "Acción",
+  Music: "Música",
+  Horror: "Terror",
   Adventure: "Aventura",
   Fantasy: "Fantasía",
   Sports: "Deporte",
@@ -36,9 +40,18 @@ const esWords: Record<string, string> = {
   Fall: "Otoño",
   Summer: "Verano",
 };
-function Card({ a, en }: { a: Anime; en: boolean }) {
+function Card({
+  a,
+  en,
+  lookup = true,
+}: {
+  a: Anime;
+  en: boolean;
+  lookup?: boolean;
+}) {
   const [jp, set] = useState("");
   useEffect(() => {
+    if (!lookup) return;
     fetch("/api/title/" + a.id)
       .then((r) => r.json())
       .then((x) => set(x.title))
@@ -48,7 +61,7 @@ function Card({ a, en }: { a: Anime; en: boolean }) {
     <article>
       <h2>{a.title}</h2>
       <small>
-        {jp} · {a.year} · {a.studio} · {a.episodes} ep.
+        {jp && jp + " · "} {a.year} · {a.studio} · {a.episodes} ep.
       </small>
       <p>
         {a.genres
@@ -89,12 +102,36 @@ function App() {
     document.documentElement.lang = t("es", "en");
     localStorage.lang = t("es", "en");
   }, [en]);
-  const target = answer(day),
-    guesses = (h[day] || []).map((id) => catalog.find((a) => a.id === id)!),
+  const [free, mode] = useState(localStorage.mode === "free");
+  const [practice, update] = useState<Practice>(() =>
+    localStorage.practice ? JSON.parse(localStorage.practice) : nextRound(),
+  );
+  useEffect(() => {
+    localStorage.practice = JSON.stringify(practice);
+  }, [practice]);
+  function switchMode(value: boolean) {
+    mode(value);
+    localStorage.mode = value ? "free" : "daily";
+    query("");
+    select(0);
+    show(false);
+    msg("");
+  }
+  const target = free
+      ? catalog.find((a) => a.id === practice.id)!
+      : answer(day),
+    guesses = (free ? practice.guesses : h[day] || []).map((id) =>
+      catalog.find((a) => a.id === id)!,
+    ),
     won = guesses.includes(target),
     done = won || guesses.length === 6;
   const { wins, played, streak } = stats(h, day),
-    collection = [...new Set(wins.map(answer))];
+    collection = [
+      ...new Set([
+        ...wins.map(answer),
+        ...catalog.filter((a) => practice.unlocked.includes(a.id)),
+      ]),
+    ];
   const choices = catalog
     .filter(
       (a) =>
@@ -104,17 +141,22 @@ function App() {
     .sort((a, b) => a.title.localeCompare(b.title));
   function guess(a?: Anime) {
     if (!a || done || day !== today()) return;
-    const next = { ...h, [day]: [...(h[day] || []), a.id] };
-    localStorage.anidle = JSON.stringify(next);
-    save(next);
+    if (free) update(attempt(practice, a.id));
+    else {
+      const next = { ...h, [day]: [...(h[day] || []), a.id] };
+      localStorage.anidle = JSON.stringify(next);
+      save(next);
+    }
     query("");
     show(false);
     select(0);
   }
-  const label = t("Desafío diario", "Daily challenge"),
-    number = day - 19000;
+  const label = free
+      ? t("Modo infinito", "Infinite mode")
+      : t("Desafío diario", "Daily challenge"),
+    number = free ? practice.round : day - 19000;
   const result =
-    "AniDle #" +
+    (free ? "AniDle ∞ #" : "AniDle #") +
     number +
     " " +
     (won ? guesses.length : "X") +
@@ -126,15 +168,65 @@ function App() {
           .join(""),
       )
       .join("\n");
+  const winDays = new Set(wins);
+  const badges: [string, string, boolean][] = [
+    [
+      t("Primer episodio", "First episode"),
+      t("Descubrí una serie", "Discover one series"),
+      collection.length > 0,
+    ],
+    [
+      t("Ojo clínico", "Sharp eye"),
+      t("Acertá el diario a la primera", "Solve a daily in one guess"),
+      wins.some((d) => h[d].length === 1),
+    ],
+    [
+      t("Al límite", "Close call"),
+      t("Ganá el diario al sexto intento", "Solve a daily in six guesses"),
+      wins.some((d) => h[d].length === 6),
+    ],
+    [
+      t("En racha", "On fire"),
+      t("Ganá tres días seguidos", "Win three days in a row"),
+      wins.some((d) => winDays.has(d - 1) && winDays.has(d - 2)),
+    ],
+    [
+      t("Maratón", "Marathon"),
+      t(
+        "Descubrí cinco series en infinito",
+        "Find five titles in infinite mode",
+      ),
+      practice.unlocked.length >= 5,
+    ],
+    [
+      t("Coleccionista", "Collector"),
+      t("Conseguí diez fichas", "Collect ten entries"),
+      collection.length >= 10,
+    ],
+  ];
+  const earned = badges.filter((b) => b[2]).length;
+  const [filter, find] = useState("");
+  const [favorites, favorite] = useState<number[]>(() =>
+    JSON.parse(localStorage.favorites || "[]"),
+  );
+  const [stars, onlyStars] = useState(false);
+  const entries = collection
+    .filter(
+      (a) =>
+        (!stars || favorites.includes(a.id)) &&
+        a.title.toLowerCase().includes(filter.trim().toLowerCase()),
+    )
+    .sort((a, b) => a.title.localeCompare(b.title));
   const titles = [
     "",
     "AniDex",
     t("Estadísticas", "Stats"),
     t("Cómo jugar", "How to play"),
+    t("Logros", "Achievements"),
   ];
   const rules = (
     <div className="rules">
-      🟩 {t("Exacto", "Exact")}　🟨 {t("Parcial", "Partial")}　🟥{" "}
+      🟩 {t("Exacto", "Exact")}　🟧 {t("Parcial", "Partial")}　⬛{" "}
       {t("Distinto", "Different")}　↑ ↓ {t("Mayor o menor", "Higher or lower")}
     </div>
   );
@@ -145,7 +237,7 @@ function App() {
           <strong>
             <i>ア</i>Ani<span>Dle</span>
           </strong>
-          {[BookOpen, ChartNoAxesColumn, CircleHelp].map((Icon, i) => (
+          {[BookOpen, ChartNoAxesColumn, CircleHelp, Trophy].map((Icon, i) => (
             <button key={i} title={titles[i + 1]} onClick={() => set(i + 1)}>
               <Icon />
               {!i && "AniDex"}
@@ -157,16 +249,29 @@ function App() {
       <main>
         <section className="hero">
           <small>
-            ●　{label}　#{number}
+            <span className="pill">{label}</span>　#{number}
           </small>
           <h1>
             {t("Adivina el", "Guess the")} <em>anime</em>
           </h1>
-          {t(
-            "Un anime por día. Seis intentos.",
-            "One anime per day. Six attempts.",
-          )}
+          {free
+            ? t(
+                "Jugá sin cambiar tu racha diaria.",
+                "Play without affecting your daily streak.",
+              )
+            : t(
+                "Un anime por día. Seis intentos.",
+                "One anime per day. Six attempts.",
+              )}
         </section>
+        <div className="modes">
+          <button aria-pressed={!free} onClick={() => switchMode(false)}>
+            {t("Diario", "Daily")}
+          </button>
+          <button aria-pressed={free} onClick={() => switchMode(true)}>
+            ∞ {t("Infinito", "Infinite")}
+          </button>
+        </div>
         <div className="flex items-center justify-between mb-4">
           <div className="flex gap-2 items-center">
             <Gamepad2 />
@@ -176,7 +281,7 @@ function App() {
             ))}
           </div>
           <div className="flex gap-1">
-            <Flame color="#ff936a" />
+            <Flame color="#ffa245" />
             {streak} {t("días", "days")}
           </div>
         </div>
@@ -184,7 +289,7 @@ function App() {
           <article>
             <small>
               {won
-                ? t("¡Descubierto! +1 AniDex", "Solved! +1 AniDex")
+                ? t("¡Acertaste! · AniDex", "Solved! · AniDex")
                 : t("La respuesta era", "The answer was")}
             </small>
             {won ? (
@@ -207,6 +312,21 @@ function App() {
               {t("Compartir", "Share")}
             </button>
             <pre>{copy}</pre>
+            <button onClick={() => set(4)}>
+              <Trophy />
+              {titles[4]} · {earned}/{badges.length}
+            </button>
+            {free && (
+              <button
+                className="primary"
+                onClick={() => {
+                  update(nextRound(practice));
+                  msg("");
+                }}
+              >
+                {t("Otra partida", "Next round")} →
+              </button>
+            )}
           </article>
         ) : (
           <form
@@ -291,7 +411,7 @@ function App() {
               {compare(a, target).map(({ value, mark, arrow }, i) => (
                 <div
                   className={
-                    mark === "🟩" ? "green" : mark === "🟨" ? "yellow" : "red"
+                    mark === "🟩" ? "green" : mark === "🟧" ? "partial" : "miss"
                   }
                   key={i}
                 >
@@ -301,7 +421,7 @@ function App() {
                         .map((w) => esWords[w] || w)
                         .join(" · ")
                     : value}{" "}
-                  {arrow}
+                  {arrow || (mark === "🟩" ? "✓" : mark === "🟧" ? "≈" : "")}
                 </div>
               ))}
             </div>
@@ -333,14 +453,65 @@ function App() {
             <X />
           </button>
           <h2>{titles[panel]}</h2>
-          {panel === 1 ? (
+          {panel === 4 ? (
+            <>
+              <p>
+                {earned} / {badges.length}
+              </p>
+              {badges.map(([name, hint, active]) => (
+                <article key={name} className="badge">
+                  {active ? <Trophy color="#ffc167" /> : <Lock />}
+                  <div>
+                    <b>{name}</b>
+                    <div>{hint}</div>
+                  </div>
+                </article>
+              ))}
+            </>
+          ) : panel === 1 ? (
             <>
               <p>
                 {collection.length} / {catalog.length}
               </p>
-              {collection.map((a) => (
-                <Card key={a.id} a={a} en={en} />
-              ))}
+              <progress value={collection.length} max={catalog.length} />
+              {collection.length > 0 && (
+                <>
+                  <div className="tools">
+                    <input
+                      placeholder={t("Buscar en AniDex", "Search AniDex")}
+                      value={filter}
+                      onChange={(e) => find(e.target.value)}
+                    />
+                    <button
+                      aria-pressed={stars}
+                      onClick={() => onlyStars(!stars)}
+                    >
+                      ★ {t("Favoritos", "Favorites")}
+                    </button>
+                  </div>
+                  {!entries.length && (
+                    <p>{t("Sin coincidencias", "No matches")}</p>
+                  )}
+                  {entries.map((a) => (
+                    <div key={a.id} className="entry">
+                      <button
+                        aria-label={t("Favorito", "Favorite") + " " + a.title}
+                        aria-pressed={favorites.includes(a.id)}
+                        onClick={() => {
+                          const ids = favorites.includes(a.id)
+                            ? favorites.filter((id) => id !== a.id)
+                            : [...favorites, a.id];
+                          localStorage.favorites = JSON.stringify(ids);
+                          favorite(ids);
+                        }}
+                      >
+                        {favorites.includes(a.id) ? "★" : "☆"}
+                      </button>
+                      <Card a={a} en={en} lookup={false} />
+                    </div>
+                  ))}
+                </>
+              )}
               {!collection.length && (
                 <p>
                   <Lock />
@@ -360,8 +531,8 @@ function App() {
             <>
               <p>
                 {t(
-                  "Elige una serie de la lista. Cada intento compara su primera serie o temporada con la respuesta. Las flechas indican hacia dónde ajustar tu próximo intento. El amarillo señala algún género en común.",
-                  "Pick a series. Each guess compares its first series or season with the answer. Arrows point toward the target. Yellow means a shared genre.",
+                  "Elige una serie de la lista. Cada intento compara su primera serie o temporada con la respuesta. Las flechas indican hacia dónde ajustar tu próximo intento. El naranja señala algún género en común.",
+                  "Pick a series. Each guess compares its first series or season with the answer. Arrows point toward the target. Orange means a shared genre.",
                 )}
               </p>
               {rules}
