@@ -1,0 +1,381 @@
+import { createRoot } from "react-dom/client";
+import { useState, useEffect } from "react";
+import {
+  BookOpen,
+  ChartNoAxesColumn,
+  CircleHelp,
+  X,
+  Search,
+  ArrowRight,
+  Flame,
+  Share2,
+  Lock,
+  Gamepad2,
+} from "lucide-react";
+import {
+  catalog,
+  answer,
+  today,
+  compare,
+  stats,
+  type History,
+  type Anime,
+} from "./game.ts";
+import "@fontsource-variable/outfit";
+import "./style.css";
+const esWords: Record<string, string> = {
+  Action: "Acción",
+  Adventure: "Aventura",
+  Fantasy: "Fantasía",
+  Sports: "Deporte",
+  Comedy: "Comedia",
+  Mystery: "Misterio",
+  Thriller: "Suspenso",
+  Spring: "Primavera",
+  Winter: "Invierno",
+  Fall: "Otoño",
+  Summer: "Verano",
+};
+function Card({ a, en }: { a: Anime; en: boolean }) {
+  const [jp, set] = useState("");
+  useEffect(() => {
+    fetch("/api/title/" + a.id)
+      .then((r) => r.json())
+      .then((x) => set(x.title))
+      .catch(() => {});
+  }, []);
+  return (
+    <article>
+      <h2>{a.title}</h2>
+      <small>
+        {jp} · {a.year} · {a.studio} · {a.episodes} ep.
+      </small>
+      <p>
+        {a.genres
+          .split(" ")
+          .map((g) => (en ? g : esWords[g] || g))
+          .join(" / ")}{" "}
+        · {en ? a.season : esWords[a.season]}
+      </p>
+      <b>{en ? "Did you know?" : "¿Sabías que…?"}</b> {en ? a.en : a.es}
+    </article>
+  );
+}
+function App() {
+  const [en, lang] = useState(localStorage.lang === "en"),
+    t = (s: string, e: string) => (en ? e : s);
+  const [day, date] = useState(today),
+    [h, save] = useState<History>(() =>
+      JSON.parse(localStorage.anidle || "{}"),
+    );
+  const [q, query] = useState(""),
+    [open, show] = useState(false),
+    [index, select] = useState(0),
+    [panel, set] = useState(0),
+    [copy, msg] = useState("");
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (today() !== day) {
+        date(today());
+        query("");
+        msg("");
+        show(false);
+        select(0);
+      }
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [day]);
+  useEffect(() => {
+    document.documentElement.lang = t("es", "en");
+    localStorage.lang = t("es", "en");
+  }, [en]);
+  const target = answer(day),
+    guesses = (h[day] || []).map((id) => catalog.find((a) => a.id === id)!),
+    won = guesses.includes(target),
+    done = won || guesses.length === 6;
+  const { wins, played, streak } = stats(h, day),
+    collection = [...new Set(wins.map(answer))];
+  const choices = catalog
+    .filter(
+      (a) =>
+        !guesses.includes(a) &&
+        a.title.toLowerCase().includes(q.trim().toLowerCase()),
+    )
+    .sort((a, b) => a.title.localeCompare(b.title));
+  function guess(a?: Anime) {
+    if (!a || done || day !== today()) return;
+    const next = { ...h, [day]: [...(h[day] || []), a.id] };
+    localStorage.anidle = JSON.stringify(next);
+    save(next);
+    query("");
+    show(false);
+    select(0);
+  }
+  const label = t("Desafío diario", "Daily challenge"),
+    number = day - 19000;
+  const result =
+    "AniDle #" +
+    number +
+    " " +
+    (won ? guesses.length : "X") +
+    "/6\n" +
+    guesses
+      .map((a) =>
+        compare(a, target)
+          .map((c) => c.mark)
+          .join(""),
+      )
+      .join("\n");
+  const titles = [
+    "",
+    "AniDex",
+    t("Estadísticas", "Stats"),
+    t("Cómo jugar", "How to play"),
+  ];
+  const rules = (
+    <div className="rules">
+      🟩 {t("Exacto", "Exact")}　🟨 {t("Parcial", "Partial")}　🟥{" "}
+      {t("Distinto", "Different")}　↑ ↓ {t("Mayor o menor", "Higher or lower")}
+    </div>
+  );
+  return (
+    <>
+      <header>
+        <nav>
+          <strong>
+            <i>ア</i>Ani<span>Dle</span>
+          </strong>
+          {[BookOpen, ChartNoAxesColumn, CircleHelp].map((Icon, i) => (
+            <button key={i} title={titles[i + 1]} onClick={() => set(i + 1)}>
+              <Icon />
+              {!i && "AniDex"}
+            </button>
+          ))}
+          <button onClick={() => lang(!en)}>{en ? "ES" : "EN"}</button>
+        </nav>
+      </header>
+      <main>
+        <section className="hero">
+          <small>
+            ●　{label}　#{number}
+          </small>
+          <h1>
+            {t("Adivina el", "Guess the")} <em>anime</em>
+          </h1>
+          {t(
+            "Un anime por día. Seis intentos.",
+            "One anime per day. Six attempts.",
+          )}
+        </section>
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex gap-2 items-center">
+            <Gamepad2 />
+            {t("Intentos", "Attempts")} {guesses.length}/6{" "}
+            {Array.from({ length: 6 }, (_, i) => (
+              <u key={i} className={i < guesses.length ? "used" : ""} />
+            ))}
+          </div>
+          <div className="flex gap-1">
+            <Flame color="#ff936a" />
+            {streak} {t("días", "days")}
+          </div>
+        </div>
+        {done ? (
+          <article>
+            <small>
+              {won
+                ? t("¡Descubierto! +1 AniDex", "Solved! +1 AniDex")
+                : t("La respuesta era", "The answer was")}
+            </small>
+            {won ? (
+              <Card key={target.id} a={target} en={en} />
+            ) : (
+              <h2>{target.title}</h2>
+            )}
+            <button
+              className="primary"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(result);
+                  msg(t("¡Copiado!", "Copied!"));
+                } catch {
+                  msg(result);
+                }
+              }}
+            >
+              <Share2 />
+              {t("Compartir", "Share")}
+            </button>
+            <pre>{copy}</pre>
+          </article>
+        ) : (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (open) guess(choices[index]);
+              else show(true);
+            }}
+          >
+            <Search />
+            <input
+              placeholder={t("Busca un anime…", "Search for an anime…")}
+              value={q}
+              onChange={(e) => {
+                query(e.target.value);
+                show(true);
+                select(0);
+              }}
+              onFocus={() => show(true)}
+              onClick={() => show(true)}
+              onBlur={(e) => {
+                if (!e.relatedTarget?.closest("aside")) show(false);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") show(false);
+                if (["ArrowDown", "ArrowUp"].includes(e.key)) {
+                  e.preventDefault();
+                  show(true);
+                  const n = Math.max(
+                    0,
+                    Math.min(
+                      choices.length - 1,
+                      index + (e.key === "ArrowDown" ? 1 : -1),
+                    ),
+                  );
+                  select(n);
+                  document
+                    .getElementById("choice" + n)
+                    ?.scrollIntoView({ block: "nearest" });
+                }
+              }}
+            />
+            <button className="primary" onMouseDown={(e) => e.preventDefault()}>
+              {t("Probar", "Guess")}
+              <ArrowRight />
+            </button>
+            {open && (
+              <aside>
+                {choices.map((a, i) => (
+                  <button
+                    type="button"
+                    id={"choice" + i}
+                    key={a.id}
+                    className={index === i ? "active" : ""}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => guess(a)}
+                  >
+                    {a.title}
+                  </button>
+                ))}
+                {!choices.length && t("Sin coincidencias", "No matches")}
+              </aside>
+            )}
+          </form>
+        )}
+        <div className="board">
+          <div className="row labels">
+            {[
+              "Anime",
+              t("Año", "Year"),
+              t("Géneros", "Genres"),
+              t("Estudio", "Studio"),
+              t("Episodios", "Episodes"),
+              t("Temporada", "Season"),
+            ].map((s) => (
+              <div key={s}>{s}</div>
+            ))}
+          </div>
+          {[...guesses].reverse().map((a) => (
+            <div className="row" key={a.id}>
+              <div>{a.title}</div>
+              {compare(a, target).map(({ value, mark, arrow }, i) => (
+                <div
+                  className={
+                    mark === "🟩" ? "green" : mark === "🟨" ? "yellow" : "red"
+                  }
+                  key={i}
+                >
+                  {!en && i !== 2
+                    ? String(value)
+                        .split(" ")
+                        .map((w) => esWords[w] || w)
+                        .join(" · ")
+                    : value}{" "}
+                  {arrow}
+                </div>
+              ))}
+            </div>
+          ))}
+          {!done &&
+            Array.from({ length: 6 - guesses.length }, (_, i) => (
+              <div key={i} className="row empty">
+                <div>#{guesses.length + i + 1}</div>
+                {[1, 2, 3, 4, 5].map((j) => (
+                  <div key={j}>·</div>
+                ))}
+              </div>
+            ))}
+        </div>
+        {rules}
+      </main>
+      {panel > 0 && (
+        <dialog
+          ref={(e) => {
+            if (e && !e.open) e.showModal();
+          }}
+          onCancel={() => set(0)}
+        >
+          <button
+            className="float-right"
+            aria-label={t("Cerrar", "Close")}
+            onClick={() => set(0)}
+          >
+            <X />
+          </button>
+          <h2>{titles[panel]}</h2>
+          {panel === 1 ? (
+            <>
+              <p>
+                {collection.length} / {catalog.length}
+              </p>
+              {collection.map((a) => (
+                <Card key={a.id} a={a} en={en} />
+              ))}
+              {!collection.length && (
+                <p>
+                  <Lock />
+                  {t(
+                    "Acierta para desbloquear tu primera ficha.",
+                    "Solve a challenge to unlock your first entry.",
+                  )}
+                </p>
+              )}
+            </>
+          ) : panel === 2 ? (
+            <p>
+              {t("Partidas", "Played")} {played} · {t("Victorias", "Wins")}{" "}
+              {wins.length} · {t("Racha", "Streak")} {streak}
+            </p>
+          ) : (
+            <>
+              <p>
+                {t(
+                  "Elige una serie de la lista. Cada intento compara su primera serie o temporada con la respuesta. Las flechas indican hacia dónde ajustar tu próximo intento. El amarillo señala algún género en común.",
+                  "Pick a series. Each guess compares its first series or season with the answer. Arrows point toward the target. Yellow means a shared genre.",
+                )}
+              </p>
+              {rules}
+              <p>
+                {t(
+                  "Acierta en seis intentos para descubrir una curiosidad. Nuevo desafío a las 00:00 UTC.",
+                  "Solve in six tries to earn trivia. New challenge at 00:00 UTC.",
+                )}
+              </p>
+            </>
+          )}
+        </dialog>
+      )}
+    </>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);
