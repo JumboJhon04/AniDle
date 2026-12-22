@@ -2,10 +2,10 @@ import { catalog, compare, today, type History } from "./game.ts";
 
 // Keep the original rotation for saved games before the first release.
 export function answer(day: number) {
-  if (day < 20810)
-    return catalog[(day * 17) % (day < 20808 ? 24 : catalog.length)];
-  const offset = day - 20810;
-  return catalog[(offset * 43 + 31) % catalog.length];
+  if (day < 20810) return catalog[(day * 17) % (day < 20808 ? 24 : 105)];
+  if (day === 20810) return catalog[31];
+  const offset = day - 20811;
+  return catalog[(offset * 43 + 105) % catalog.length];
 }
 export function score(day: number, ids: unknown) {
   if (!Array.isArray(ids) || ids.length > 6 || new Set(ids).size !== ids.length)
