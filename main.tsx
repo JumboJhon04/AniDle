@@ -226,7 +226,7 @@ function App() {
   ];
   const rules = (
     <div className="rules">
-      🟩 {t("Exacto", "Exact")}　🟨 {t("Parcial", "Partial")}　🟥{" "}
+      🟩 {t("Exacto", "Exact")}　🟧 {t("Parcial", "Partial")}　⬛{" "}
       {t("Distinto", "Different")}　↑ ↓ {t("Mayor o menor", "Higher or lower")}
     </div>
   );
@@ -281,7 +281,7 @@ function App() {
             ))}
           </div>
           <div className="flex gap-1">
-            <Flame color="#ff936a" />
+            <Flame color="#ffa245" />
             {streak} {t("días", "days")}
           </div>
         </div>
@@ -411,7 +411,7 @@ function App() {
               {compare(a, target).map(({ value, mark, arrow }, i) => (
                 <div
                   className={
-                    mark === "🟩" ? "green" : mark === "🟨" ? "yellow" : "red"
+                    mark === "🟩" ? "green" : mark === "🟧" ? "partial" : "miss"
                   }
                   key={i}
                 >
@@ -421,7 +421,7 @@ function App() {
                         .map((w) => esWords[w] || w)
                         .join(" · ")
                     : value}{" "}
-                  {arrow || (mark === "🟩" ? "✓" : mark === "🟨" ? "≈" : "")}
+                  {arrow || (mark === "🟩" ? "✓" : mark === "🟧" ? "≈" : "")}
                 </div>
               ))}
             </div>
@@ -531,8 +531,8 @@ function App() {
             <>
               <p>
                 {t(
-                  "Elige una serie de la lista. Cada intento compara su primera serie o temporada con la respuesta. Las flechas indican hacia dónde ajustar tu próximo intento. El amarillo señala algún género en común.",
-                  "Pick a series. Each guess compares its first series or season with the answer. Arrows point toward the target. Yellow means a shared genre.",
+                  "Elige una serie de la lista. Cada intento compara su primera serie o temporada con la respuesta. Las flechas indican hacia dónde ajustar tu próximo intento. El naranja señala algún género en común.",
+                  "Pick a series. Each guess compares its first series or season with the answer. Arrows point toward the target. Orange means a shared genre.",
                 )}
               </p>
               {rules}
