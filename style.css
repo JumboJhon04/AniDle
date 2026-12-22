@@ -1,13 +1,13 @@
 @import "tailwindcss";
 body {
-  background: #101017;
-  color: #f6f4fa;
+  background: #091410;
+  color: #f4fff7;
   font:
     16px "Outfit Variable",
     sans-serif;
 }
 header {
-  border-bottom: 1px solid #282732;
+  border-bottom: 1px solid #233c30;
 }
 nav,
 main {
@@ -32,7 +32,7 @@ strong {
   gap: 0;
 }
 i {
-  background: #fa4662;
+  background: #197548;
   border-radius: 10px;
   margin-right: 10px;
   font: bold 24px/36px sans-serif;
@@ -43,7 +43,7 @@ span,
 em,
 b,
 small {
-  color: #ff546e;
+  color: #66e69d;
   font-style: normal;
 }
 button {
@@ -55,7 +55,7 @@ button {
 }
 button:hover,
 .active {
-  background: #353443;
+  background: #244a37;
 }
 svg {
   width: 21px;
@@ -63,11 +63,11 @@ svg {
 }
 .hero {
   border-radius: 20px;
-  background: #1b1828 url(/dusk.svg) right center/cover no-repeat;
+  background: #0a241b url(/dusk.svg) right center/cover no-repeat;
   padding: 0 4%;
   height: 220px;
   margin: 28px 0;
-  color: #d1cbda;
+  color: #d4e8da;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -89,24 +89,24 @@ h1 {
   margin: 7px 0;
 }
 u {
-  background: #383743;
+  background: #345542;
   height: 6px;
   width: 21px;
   border-radius: 8px;
 }
 .used,
 .primary {
-  background: #ef3957;
+  background: #ffa148;
 }
 .primary:hover {
-  background: #da2447;
+  background: #ed8129;
 }
 form,
 aside,
 article,
 dialog {
-  background: #1d1d28;
-  border: 1px solid #373644;
+  background: #142920;
+  border: 1px solid #355444;
   border-radius: 14px;
 }
 form {
@@ -114,7 +114,7 @@ form {
   padding: 8px 8px 8px 18px;
 }
 form:focus-within {
-  border-color: #ff546e;
+  border-color: #66e69d;
 }
 input {
   flex: 1;
@@ -134,7 +134,7 @@ aside {
   max-height: 240px;
   overflow: auto;
   z-index: 1;
-  box-shadow: 0 16px 30px #080810aa;
+  box-shadow: 0 16px 30px #04120baa;
 }
 aside button {
   width: 100%;
@@ -155,29 +155,29 @@ aside button {
 .row:not(.labels) > div {
   border-radius: 10px;
   min-height: 55px;
-  background: #1e1e29;
+  background: #1b3228;
   font-weight: 550;
-  border: 1px solid #31313d;
+  border: 1px solid #2b4639;
 }
 .labels,
 .rules {
-  color: #abaabc;
+  color: #b1c6bb;
   margin: 20px auto 8px;
   text-align: center;
 }
 .row.empty > div {
-  background: #171720;
-  color: #666578;
-  border: 1px dashed #333340;
+  background: #101f1a;
+  color: #90a69c;
+  border: 1px dashed #324d40;
 }
 .row .green {
-  background: #155043 !important;
+  background: #13633e !important;
 }
-.row .yellow {
-  background: #72531f !important;
+.row .partial {
+  background: #874310 !important;
 }
-.row .red {
-  background: #622538 !important;
+.row .miss {
+  background: #293733 !important;
 }
 .rules {
   font-size: 14px;
@@ -190,7 +190,7 @@ dialog {
   padding: 24px;
 }
 dialog::backdrop {
-  background: #060610cb;
+  background: #030e08cb;
 }
 article {
   padding: 20px;
@@ -211,7 +211,7 @@ p {
   .hero {
     height: 164px;
     background-image:
-      linear-gradient(90deg, #191525 5%, #19152599 55%, transparent),
+      linear-gradient(90deg, #0a211a 5%, #0a211a99 55%, transparent),
       url(/dusk.svg);
     background-position:
       center,
@@ -251,29 +251,30 @@ p {
 }
 body {
   background:
-    radial-gradient(ellipse at 50% 0, #251925, transparent 620px), #101017;
+    radial-gradient(ellipse at 50% 0, #153928, transparent 620px), #091410;
 }
 header {
-  background: #101017de;
+  background: #091410de;
 }
 .hero {
   box-shadow:
-    0 16px 35px #08071244,
+    0 16px 35px #04120b44,
     inset 0 0 0 1px #ffffff12;
 }
 .pill {
   display: inline-block;
-  background: #ff546e1c;
+  background: #66e69d1c;
   padding: 6px 10px;
   border-radius: 6px;
-  color: #ff899b;
-  border: 1px solid #ff546e45;
+  color: #7af0ac;
+  border: 1px solid #66e69d45;
 }
 form {
   box-shadow: 0 6px 20px #0002;
 }
 button.primary {
-  background: linear-gradient(115deg, #fb4561, #c82350);
+  color: #241706;
+  background: linear-gradient(115deg, #ffb753, #ff8729);
   font-weight: 650;
 }
 button.primary:hover {
@@ -283,27 +284,27 @@ button.primary:hover {
   font-variant-numeric: tabular-nums;
 }
 .row.empty > div {
-  background: #191920;
-  color: #888599;
+  background: #10201a;
+  color: #98ada3;
 }
 .row:not(.empty, .labels) > div {
   box-shadow: inset 0 -3px #0002;
 }
 .row .green {
-  border-color: #39987e !important;
+  border-color: #38af70 !important;
 }
-.row .yellow {
-  border-color: #b78c39 !important;
+.row .partial {
+  border-color: #e88a39 !important;
 }
-.row .red {
-  border-color: #98445a !important;
+.row .miss {
+  border-color: #465950 !important;
 }
 dialog {
   border-radius: 22px;
   box-shadow: 0 14px 60px #0007;
 }
 :focus-visible {
-  outline: 2px solid #ff8395;
+  outline: 2px solid #ffad53;
   outline-offset: 2px;
 }
 @media (max-width: 540px) {
@@ -339,25 +340,25 @@ dialog {
 .modes {
   display: flex;
   gap: 4px;
-  background: #171720;
-  border: 1px solid #302d39;
+  background: #101f1a;
+  border: 1px solid #294537;
   border-radius: 14px;
   padding: 4px;
   margin: 0 0 18px;
 }
 .modes button {
   flex: 1;
-  color: #aaa8ba;
+  color: #b0c7bb;
 }
 .modes [aria-pressed="true"] {
-  background: #35222f;
-  color: #ff889d;
+  background: #194933;
+  color: #7af0ac;
 }
 .badge {
   display: flex;
   align-items: center;
   gap: 16px;
-  background: #161620;
+  background: #0d1c17;
 }
 .badge svg {
   flex-shrink: 0;
@@ -372,7 +373,7 @@ dialog {
 }
 progress {
   width: 100%;
-  accent-color: #ff546e;
+  accent-color: #66e69d;
   height: 8px;
 }
 .entry {
@@ -395,7 +396,7 @@ progress {
   margin: 14px 0;
 }
 .tools input {
-  background: #12121a;
+  background: #0b1814;
   padding: 10px;
   border-radius: 10px;
   min-width: 0;
@@ -403,8 +404,10 @@ progress {
 }
 .tools button {
   white-space: nowrap;
-  background: #292635;
+  background: #233c30;
 }
 dialog [aria-pressed="true"] {
   color: #ffc167;
 }
+
+.hero em, strong span { color: #ffab52; }

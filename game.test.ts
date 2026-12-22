@@ -10,7 +10,7 @@ test("direction and partial genre match", () => {
   const c = compare(catalog[0], catalog[2]);
   assert.equal(c[0].arrow, "↑");
   assert.equal(c[3].arrow, "↓");
-  assert.equal(c[1].mark, "🟨");
+  assert.equal(c[1].mark, "🟧");
   assert.ok(compare(answer(4), answer(4)).every((x) => x.mark === "🟩"));
 });
 test("unfinished day preserves streak and loss ends it", () => {

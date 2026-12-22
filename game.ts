@@ -305,8 +305,8 @@ export function compare(a: Anime, b: Anime) {
             ? "🟩"
             : k === "genres" &&
                 a.genres.split(" ").some((g) => b.genres.split(" ").includes(g))
-              ? "🟨"
-              : "🟥",
+              ? "🟧"
+              : "⬛",
         arrow:
           typeof x === "number" && x !== y ? (x < Number(y) ? "↑" : "↓") : "",
       };
