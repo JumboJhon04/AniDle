@@ -33,6 +33,6 @@ jobs:
           docker build -t anidle:test .
           docker run -d --rm --name anidle-ci -p 127.0.0.1:3030:3000 anidle:test
           trap 'docker stop anidle-ci' EXIT
-          curl --retry 6 --retry-connrefused -fsS http://127.0.0.1:3030/api/daily
+          curl --retry 10 --retry-all-errors --retry-delay 1 --max-time 3 -fsS http://127.0.0.1:3030/api/daily
           curl -fsS http://127.0.0.1:3030/docs/ -o /dev/null
           curl -fsS http://127.0.0.1:3030/openapi.json -o /dev/null
