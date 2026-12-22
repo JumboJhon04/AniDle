@@ -1,5 +1,7 @@
 # AniDle
 
+[Play AniDle](https://anidle-jumbo04.truecake3.chatgpt.site) · English / Español
+
 A bilingual daily anime guessing game. Find the title in six tries, collect trivia in your AniDex and share a spoiler-free grid.
 
 ## Run with Node.js 24
