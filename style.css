@@ -493,3 +493,103 @@ dialog,
 .extras {
   flex-wrap: wrap;
 }
+.hero .pill {
+  align-self: flex-start;
+}
+.hero:has(> small.pill) h1 {
+  font-size: clamp(23px, 2.45vw, 40px);
+  max-width: 68%;
+}
+.modes button {
+  white-space: nowrap;
+}
+.challenge {
+  margin-top: 10px;
+  color: #ffb45d;
+  background: #342715;
+  width: 100%;
+}
+.duelMeta,
+.duelMeta span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.duelMeta > div {
+  display: flex;
+  gap: 0.5em;
+  font-size: 20px;
+}
+.versus {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+.versus button {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 180px;
+  padding: 24px 0 16px;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  border: 2px solid #305843;
+  border-radius: 20px;
+  background: #142920;
+}
+.versus button:last-child {
+  border-color: #976134;
+}
+.versus strong {
+  margin: auto;
+  padding: 0 10px;
+  font-size: clamp(17px, 2vw, 26px);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+.versus button span {
+  color: #ffb45d;
+}
+.versus button:disabled {
+  cursor: default;
+}
+.versus button.rightPick {
+  border-color: #62e19b;
+  background: #175339;
+}
+.versus button.wrongPick {
+  filter: saturate(0.25);
+  opacity: 0.75;
+}
+.versus button:enabled:hover {
+  border-color: #ffc270;
+}
+.feedback {
+  text-align: center;
+  color: #d1e6da;
+  padding-bottom: 32px;
+}
+.feedback button {
+  margin: 14px auto;
+}
+@media (max-width: 540px) {
+  .modes button {
+    font-size: 13px;
+    padding: 9px 3px;
+    gap: 4px;
+  }
+  .duelMeta {
+    font-size: 13px;
+  }
+  .duelMeta > div {
+    gap: 4px;
+  }
+  .versus {
+    gap: 8px;
+  }
+  .hero:has(> small.pill) h1 {
+    max-width: 70%;
+  }
+}
