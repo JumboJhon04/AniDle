@@ -77,6 +77,22 @@ try {
   console.log(
     "Mobile win, reload, spoiler-free share, AniDex and English loss passed",
   );
+  const before = await page.evaluate(() => localStorage.anidle);
+  await page.getByRole("button", { name: "Duel", exact: true }).click();
+  for (let i = 0; i < 5; i++) {
+    await page.locator(".versus button").first().click();
+    await page.locator(".rightPick").waitFor();
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    if (i < 4) await page.getByRole("button", { name: "Next round" }).click();
+  }
+  await page.getByText("Final score").waitFor();
+  await page.getByRole("button", { name: "Play again" }).click();
+  await page.getByText("Round 1/5").waitFor();
+  assert.equal(await page.evaluate(() => localStorage.anidle), before);
   await page.goto("http://localhost:3000/docs/");
   await page.locator(".swagger-ui .opblock").first().waitFor();
   assert.equal(await page.locator(".swagger-ui .opblock").count(), 3);

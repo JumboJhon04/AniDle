@@ -1,3 +1,4 @@
+import { deal } from "./duel.ts";
 import { answer, score } from "./daily.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -78,4 +79,10 @@ test("search recognizes aliases and punctuation", () => {
   ]) {
     assert.ok(catalog.some((a) => a.title === title && matches(a, key)));
   }
+});
+test("duels offer five unambiguous pairs without repeats", () => {
+  const pairs = deal();
+  assert.equal(pairs.length, 5);
+  assert.equal(new Set(pairs.flat().map((a) => a.id)).size, 10);
+  for (const [a, b] of pairs) assert.notEqual(a.year, b.year);
 });

@@ -1,3 +1,5 @@
+import { Duel } from "./components/Duel.tsx";
+import { Swords } from "lucide-react";
 import { Card } from "./components/Card.tsx";
 import { AniDex } from "./components/AniDex.tsx";
 import { GuessBoard } from "./components/GuessBoard.tsx";
@@ -31,6 +33,7 @@ import {
 import "@fontsource-variable/outfit";
 import "./style.css";
 function App() {
+  const [duel, setDuel] = useState(false);
   const [en, lang] = useState(localStorage.lang === "en"),
     t = (s: string, e: string) => (en ? e : s);
   const [day, date] = useState(today),
@@ -66,6 +69,7 @@ function App() {
     localStorage.practice = JSON.stringify(practice);
   }, [practice]);
   function switchMode(value: boolean) {
+    setDuel(false);
     mode(value);
     localStorage.mode = value ? "free" : "daily";
     query("");
@@ -168,35 +172,38 @@ function App() {
   const badges: [string, string, boolean][] = [
     [
       t("Primer episodio", "First episode"),
-      t("Descubrí una serie", "Discover one series"),
+      t("Descubre una serie", "Discover one series"),
       collection.length > 0,
     ],
     [
       t("Ojo clínico", "Sharp eye"),
-      t("Acertá el diario a la primera", "Solve a daily in one guess"),
+      t("Acierta el desafío diario a la primera", "Solve a daily in one guess"),
       wins.some((d) => h[d].length === 1),
     ],
     [
       t("Al límite", "Close call"),
-      t("Ganá el diario al sexto intento", "Solve a daily in six guesses"),
+      t(
+        "Gana el desafío diario al sexto intento",
+        "Solve a daily in six guesses",
+      ),
       wins.some((d) => h[d].length === 6),
     ],
     [
       t("En racha", "On fire"),
-      t("Ganá tres días seguidos", "Win three days in a row"),
+      t("Gana tres días seguidos", "Win three days in a row"),
       wins.some((d) => winDays.has(d - 1) && winDays.has(d - 2)),
     ],
     [
       t("Maratón", "Marathon"),
       t(
-        "Descubrí cinco series en infinito",
+        "Descubre cinco series en infinito",
         "Find five titles in infinite mode",
       ),
       practice.unlocked.length >= 5,
     ],
     [
       t("Coleccionista", "Collector"),
-      t("Conseguí diez fichas", "Collect ten entries"),
+      t("Consigue diez fichas", "Collect ten entries"),
       collection.length >= 10,
     ],
   ];
@@ -232,185 +239,225 @@ function App() {
       </header>
       <main>
         <section className="hero">
-          <small>
-            <span className="pill">{label}</span> #{number}
-          </small>
-          <h1>
-            {t("Adivina el", "Guess the")} <em>anime</em>
-          </h1>
-          {free
-            ? t(
-                "Jugá sin cambiar tu racha diaria.",
-                "Play without affecting your daily streak.",
-              )
-            : t(
-                "Un anime por día. Seis intentos.",
-                "One anime per day. Six attempts.",
-              )}
+          {duel ? (
+            <>
+              <small className="pill">
+                {t("Duelo de estrenos", "Premiere duel")}
+              </small>
+              <h1>
+                {t("¿Cuál se estrenó", "Which came")}{" "}
+                <em>{t("primero?", "first?")}</em>
+              </h1>
+              {t("Dos series. Cinco rondas.", "Two shows. Five rounds.")}
+            </>
+          ) : (
+            <>
+              <small>
+                <span className="pill">{label}</span> #{number}
+              </small>
+              <h1>
+                {t("Adivina el", "Guess the")} <em>anime</em>
+              </h1>
+              {free
+                ? t(
+                    "Juega sin cambiar tu racha diaria.",
+                    "Play without affecting your daily streak.",
+                  )
+                : t(
+                    "Un anime por día. Seis intentos.",
+                    "One anime per day. Six attempts.",
+                  )}
+            </>
+          )}
         </section>
         <div className="modes">
-          <button aria-pressed={!free} onClick={() => switchMode(false)}>
+          <button
+            aria-pressed={!duel && !free}
+            onClick={() => switchMode(false)}
+          >
             {t("Diario", "Daily")}
           </button>
-          <button aria-pressed={free} onClick={() => switchMode(true)}>
+          <button aria-pressed={!duel && free} onClick={() => switchMode(true)}>
             ∞ {t("Infinito", "Infinite")}
           </button>
-        </div>
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex gap-2 items-center">
-            <Gamepad2 />
-            {t("Intentos", "Attempts")} {guesses.length}/6{" "}
-            {Array.from({ length: 6 }, (_, i) => (
-              <u key={i} className={i < guesses.length ? "used" : ""} />
-            ))}
-          </div>
-          <div className="flex gap-1">
-            <Flame color="#ffa245" />
-            {streak} {t("días", "days")}
-          </div>
-        </div>
-        <div className="extras">
-          {!free && <Countdown en={en} />}
           <button
-            aria-pressed={sound}
+            aria-pressed={duel}
             onClick={() => {
-              localStorage.sound = sound ? "off" : "on";
-              toggle(!sound);
+              setDuel(true);
+              show(false);
             }}
           >
-            {t("Sonido", "Sound")} · {sound ? "ON" : "OFF"}
+            <Swords />
+            {t("Duelo", "Duel")}
           </button>
         </div>
-        {!free && error && (
-          <button role="alert" onClick={() => request(h[day] || [], h)}>
-            {t("Sin conexión. Reintentar", "Connection failed. Retry")}
-          </button>
-        )}
-        {!guesses.length && (
-          <button className="tip" onClick={() => set(3)}>
-            {t(
-              "Elegí una serie y seguí las flechas para ajustar el año y los episodios. Ver guía →",
-              "Choose a show and follow the arrows for year and episodes. See guide →",
-            )}
-          </button>
-        )}
-        {done && target ? (
-          <article className={won ? "finish victory" : "finish"}>
-            <div className="medal">
-              {won ? <Trophy /> : <Flame />}
-              {guesses.length}/6
+        <div hidden={!duel}>
+          <Duel en={en} />
+        </div>
+        <div hidden={duel}>
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex gap-2 items-center">
+              <Gamepad2 />
+              {t("Intentos", "Attempts")} {guesses.length}/6{" "}
+              {Array.from({ length: 6 }, (_, i) => (
+                <u key={i} className={i < guesses.length ? "used" : ""} />
+              ))}
             </div>
-            <small>
-              {won
-                ? t("¡Acertaste! · AniDex", "Solved! · AniDex")
-                : t("La respuesta era", "The answer was")}
-            </small>
-            {won ? (
-              <Card key={target.id} a={target} en={en} />
-            ) : (
-              <h2>{target.title}</h2>
-            )}
+            <div className="flex gap-1">
+              <Flame color="#ffa245" />
+              {streak} {streak === 1 ? t("día", "day") : t("días", "days")}
+            </div>
+          </div>
+          <div className="extras">
+            {!free && <Countdown en={en} />}
             <button
-              className="primary"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(result);
-                  msg(t("¡Copiado!", "Copied!"));
-                } catch {
-                  msg(result);
-                }
+              aria-pressed={sound}
+              onClick={() => {
+                localStorage.sound = sound ? "off" : "on";
+                toggle(!sound);
               }}
             >
-              <Share2 />
-              {t("Compartir", "Share")}
+              {t("Sonido", "Sound")} · {sound ? t("Sí", "On") : t("No", "Off")}
             </button>
-            <button onClick={() => downloadGrid(result)}>
-              {t("Guardar imagen", "Save image")} ↓
+          </div>
+          {!free && error && (
+            <button role="alert" onClick={() => request(h[day] || [], h)}>
+              {t("Sin conexión. Reintentar", "Connection failed. Retry")}
             </button>
-            <pre>{copy}</pre>
-            <button onClick={() => set(4)}>
-              <Trophy />
-              {titles[4]} · {earned}/{badges.length}
+          )}
+          {!guesses.length && (
+            <button className="tip" onClick={() => set(3)}>
+              {t(
+                "Elige una serie y sigue las flechas para ajustar el año y los episodios. Ver guía →",
+                "Choose a show and follow the arrows for year and episodes. See guide →",
+              )}
             </button>
-            {free && (
+          )}
+          {done && target ? (
+            <article className={won ? "finish victory" : "finish"}>
+              <div className="medal">
+                {won ? <Trophy /> : <Flame />}
+                {guesses.length}/6
+              </div>
+              <small>
+                {won
+                  ? t("¡Acertaste! · AniDex", "Solved! · AniDex")
+                  : t("La respuesta era", "The answer was")}
+              </small>
+              {won ? (
+                <Card key={target.id} a={target} en={en} />
+              ) : (
+                <h2>{target.title}</h2>
+              )}
               <button
                 className="primary"
-                onClick={() => {
-                  update(nextRound(practice));
-                  msg("");
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(result);
+                    msg(t("¡Copiado!", "Copied!"));
+                  } catch {
+                    msg(result);
+                  }
                 }}
               >
-                {t("Otra partida", "Next round")} →
+                <Share2 />
+                {t("Compartir", "Share")}
               </button>
-            )}
-          </article>
-        ) : (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (open) guess(choices[index]);
-              else show(true);
-            }}
-          >
-            <Search />
-            <input
-              disabled={!free && (pending || board?.day !== day)}
-              placeholder={t("Busca un anime…", "Search for an anime…")}
-              value={q}
-              onChange={(e) => {
-                query(e.target.value);
-                show(true);
-                select(0);
+              <button onClick={() => downloadGrid(result)}>
+                {t("Guardar imagen", "Save image")} ↓
+              </button>
+              <pre>{copy}</pre>
+              <button className="challenge" onClick={() => setDuel(true)}>
+                <Swords />
+                {t("Prueba el duelo de estrenos", "Try the premiere duel")}
+              </button>
+              <button onClick={() => set(4)}>
+                <Trophy />
+                {titles[4]} · {earned}/{badges.length}
+              </button>
+              {free && (
+                <button
+                  className="primary"
+                  onClick={() => {
+                    update(nextRound(practice));
+                    msg("");
+                  }}
+                >
+                  {t("Otra partida", "Next round")} →
+                </button>
+              )}
+            </article>
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (open) guess(choices[index]);
+                else show(true);
               }}
-              onFocus={() => show(true)}
-              onClick={() => show(true)}
-              onBlur={(e) => {
-                if (!e.relatedTarget?.closest("aside")) show(false);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") show(false);
-                if (["ArrowDown", "ArrowUp"].includes(e.key)) {
-                  e.preventDefault();
+            >
+              <Search />
+              <input
+                disabled={!free && (pending || board?.day !== day)}
+                placeholder={t("Busca un anime…", "Search for an anime…")}
+                value={q}
+                onChange={(e) => {
+                  query(e.target.value);
                   show(true);
-                  const n = Math.max(
-                    0,
-                    Math.min(
-                      choices.length - 1,
-                      index + (e.key === "ArrowDown" ? 1 : -1),
-                    ),
-                  );
-                  select(n);
-                  document
-                    .getElementById("choice" + n)
-                    ?.scrollIntoView({ block: "nearest" });
-                }
-              }}
-            />
-            <button className="primary" onMouseDown={(e) => e.preventDefault()}>
-              {t("Probar", "Guess")}
-              <ArrowRight />
-            </button>
-            {open && (
-              <aside>
-                {choices.map((a, i) => (
-                  <button
-                    type="button"
-                    id={"choice" + i}
-                    key={a.id}
-                    className={index === i ? "active" : ""}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => guess(a)}
-                  >
-                    {a.title}
-                  </button>
-                ))}
-                {!choices.length && t("Sin coincidencias", "No matches")}
-              </aside>
-            )}
-          </form>
-        )}
-        <GuessBoard guesses={guesses} clues={clues} en={en} done={done} />
-        {rules}
+                  select(0);
+                }}
+                onFocus={() => show(true)}
+                onClick={() => show(true)}
+                onBlur={(e) => {
+                  if (!e.relatedTarget?.closest("aside")) show(false);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") show(false);
+                  if (["ArrowDown", "ArrowUp"].includes(e.key)) {
+                    e.preventDefault();
+                    show(true);
+                    const n = Math.max(
+                      0,
+                      Math.min(
+                        choices.length - 1,
+                        index + (e.key === "ArrowDown" ? 1 : -1),
+                      ),
+                    );
+                    select(n);
+                    document
+                      .getElementById("choice" + n)
+                      ?.scrollIntoView({ block: "nearest" });
+                  }
+                }}
+              />
+              <button
+                className="primary"
+                onMouseDown={(e) => e.preventDefault()}
+              >
+                {t("Probar", "Guess")}
+                <ArrowRight />
+              </button>
+              {open && (
+                <aside>
+                  {choices.map((a, i) => (
+                    <button
+                      type="button"
+                      id={"choice" + i}
+                      key={a.id}
+                      className={index === i ? "active" : ""}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => guess(a)}
+                    >
+                      {a.title}
+                    </button>
+                  ))}
+                  {!choices.length && t("Sin coincidencias", "No matches")}
+                </aside>
+              )}
+            </form>
+          )}
+          <GuessBoard guesses={guesses} clues={clues} en={en} done={done} />
+          {rules}
+        </div>
       </main>
       {panel > 0 && (
         <dialog
@@ -453,7 +500,7 @@ function App() {
             <>
               <p>
                 {t(
-                  "Elige una serie de la lista. Cada intento compara su primera serie o temporada con la respuesta. Las flechas indican hacia dónde ajustar tu próximo intento. El naranja señala algún género en común.",
+                  "Elige un anime. Las pistas comparan su primera temporada con la serie oculta. Las flechas indican hacia dónde ajustar tu próximo intento. El naranja señala algún género en común.",
                   "Pick a series. Each guess compares its first series or season with the answer. Arrows point toward the target. Orange means a shared genre.",
                 )}
               </p>

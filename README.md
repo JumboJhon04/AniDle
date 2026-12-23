@@ -4,6 +4,8 @@
 
 A bilingual daily anime guessing game. Find the title in six tries, collect trivia in your AniDex and share a spoiler-free grid.
 
+In Duel, pick the earlier premiere in five pairs of shows. Your best score stays on this device and your daily streak is unaffected.
+
 ## Run with Node.js 24
 
 ```sh
